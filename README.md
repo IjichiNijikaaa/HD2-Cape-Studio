@@ -1,6 +1,8 @@
 # HD2 Cape Studio · 绝地潜兵 2 披风工坊
 
-> **Online Web App / 在线直接使用（免安装）**：[https://ijichinijikaaa.github.io/HD2-Cape-Studio/](https://ijichinijikaaa.github.io/HD2-Cape-Studio/)
+> **Online Web App / 在线直接使用（免安装）**：
+> - **Main / 主入口（全球 CDN 加速）**：[https://hd2-cape-studio.pages.dev](https://hd2-cape-studio.pages.dev)
+> - **Mirror / 备用入口（GitHub Pages）**：[https://ijichinijikaaa.github.io/HD2-Cape-Studio/](https://ijichinijikaaa.github.io/HD2-Cape-Studio/)
 
 A zero-server, pure-browser visual cape designer & mod patch exporter for **Helldivers 2**. Runs 100% locally in your browser — no Python, no Blender, no server uploads.
 
