@@ -1,0 +1,188 @@
+name: Upload Source Archive to Nexus Mods
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (defaults to package.json version)"
+        required: false
+        type: string
+      changelog:
+        description: "Optional changelog text (auto-generated from git history if empty)"
+        required: false
+        type: string
+      archive_existing:
+        description: "Archive the existing file version on Nexus Mods"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "nexus-upload"
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify NEXUSMODS_API_KEY secret is configured
+        env:
+          NEXUS_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          if [ -z "$NEXUS_KEY" ]; then
+            echo "::error::Secret NEXUSMODS_API_KEY is missing or empty. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies, build, and run engine test
+        run: |
+          npm ci
+          npm run build
+          npm run test:engine
+
+      - name: Resolve release metadata and changelog
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CHANGELOG: ${{ inputs.changelog }}
+          INPUT_ARCHIVE_EXISTING: ${{ inputs.archive_existing }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            RAW_VERSION="$GITHUB_REF_NAME"
+            ARCHIVE_EXISTING="true"
+          else
+            if [ -n "$INPUT_VERSION" ]; then
+              RAW_VERSION="$INPUT_VERSION"
+            else
+              RAW_VERSION="$(node -p "require('./package.json').version")"
+            fi
+            ARCHIVE_EXISTING="${INPUT_ARCHIVE_EXISTING:-true}"
+          fi
+
+          VERSION="${RAW_VERSION#v}"
+          ZIP_NAME="HD2-Cape-Studio-v${VERSION}-Source.zip"
+
+          if [ -n "$INPUT_CHANGELOG" ]; then
+            CHANGELOG="$INPUT_CHANGELOG"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}" 2>/dev/null || true)" = "tag" ]; then
+            CHANGELOG="$(git tag -l --format='%(contents)' "${GITHUB_REF_NAME}" | sed '/^[[:space:]]*$/d')"
+          else
+            PREV_TAG="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+            if [ -n "$PREV_TAG" ]; then
+              CHANGELOG="$(git log "${PREV_TAG}..HEAD" --pretty=format:"- %s")"
+            fi
+          fi
+
+          if [ -z "${CHANGELOG:-}" ]; then
+            CHANGELOG="- $(git log -1 --pretty=%s)"
+          fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "archive_existing=${ARCHIVE_EXISTING}" >> "$GITHUB_OUTPUT"
+          {
+            echo "changelog<<EOF_CHANGELOG"
+            echo "$CHANGELOG"
+            echo "EOF_CHANGELOG"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Resolved version: ${VERSION}"
+          echo "Archive filename: ${ZIP_NAME}"
+          echo "Archive existing: ${ARCHIVE_EXISTING}"
+          echo "Changelog:"
+          echo "$CHANGELOG"
+
+      - name: Package clean offline source archive
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          ZIP_NAME: ${{ steps.meta.outputs.zip_name }}
+        run: |
+          STAGE_ROOT="/tmp/hd2-pkg"
+          STAGE_DIR="${STAGE_ROOT}/HD2-Cape-Studio-v${VERSION}"
+          rm -rf "$STAGE_ROOT"
+          mkdir -p "$STAGE_DIR"
+
+          cp -r public scripts src "$STAGE_DIR/"
+          cp index.html LICENSE package.json package-lock.json README.md tsconfig.json vite.config.ts .gitignore "$STAGE_DIR/"
+
+          STAGE_DIR="$STAGE_DIR" VERSION="$VERSION" node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const v = process.env.VERSION;
+            const lines = [
+              `HD2 Cape Studio v${v} - Quick Guide / 使用说明`,
+              "==============================================",
+              "",
+              "Option 1 (Recommended — No Install / 免安装直接用)",
+              "--------------------------------------------------",
+              "Open the live hosted web app directly in Chrome / Edge / Firefox:",
+              "  Main (Fast Global CDN):   https://hd2-cape-studio.pages.dev",
+              "  Mirror (GitHub Pages):    https://ijichinijikaaa.github.io/HD2-Cape-Studio/",
+              "  GitHub Repository (MIT):  https://github.com/IjichiNijikaaa/HD2-Cape-Studio",
+              "",
+              "All image editing, 3D preview, DDS encoding, and .zip packing run 100% locally",
+              "inside your browser. Nothing is uploaded to any server.",
+              "",
+              "Option 2 (Run or Build Offline Locally / 本地离线运行)",
+              "------------------------------------------------------",
+              "Requires Node.js 20+:",
+              `  1. Extract this archive (HD2-Cape-Studio-v${v}).`,
+              `  2. Open a terminal inside the HD2-Cape-Studio-v${v} folder.`,
+              "  3. Install dependencies:  npm install",
+              "  4. Start dev server:      npm run dev     (opens http://localhost:5173/)",
+              "     Or build static dist:  npm run build",
+              "",
+              "Installing Exported Cape Mods / 安装导出的披风 Mod",
+              "--------------------------------------------------",
+              "  1. Choose 2K (fast) or 4K (sharpest) and click \"Export ZIP\".",
+              "  2. Drag the exported .zip into Helldivers 2 Mod Manager and deploy.",
+              "",
+              "License & Attribution / 许可证与来源声明",
+              "----------------------------------------",
+              "- Source code, UI, binary packer & 54 SVG vectors: MIT License (see LICENSE).",
+              "- Cape preview thumbnails (public/capes/): helldivers.wiki.gg (CC BY-NC-SA 4.0, non-commercial).",
+              "- Game decals/masks (public/decals/, public/masks/): derived from Helldivers 2 solely for",
+              "  non-commercial fan modding compatibility. Helldivers 2 belongs to Arrowhead Game Studios /",
+              "  Sony Interactive Entertainment.",
+              "",
+            ];
+            fs.writeFileSync(path.join(process.env.STAGE_DIR, "HOW_TO_USE.txt"), lines.join("\n"), "utf8");
+          '
+
+          (cd "$STAGE_ROOT" && zip -rq "${GITHUB_WORKSPACE}/${ZIP_NAME}" "HD2-Cape-Studio-v${VERSION}")
+          unzip -tq "${GITHUB_WORKSPACE}/${ZIP_NAME}"
+          ls -lh "${GITHUB_WORKSPACE}/${ZIP_NAME}"
+
+      - name: Upload source archive to Nexus Mods
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: "8757495"
+          mod_id: "26280904904715"
+          filename: ${{ steps.meta.outputs.zip_name }}
+          display_name: HD2 Cape Studio v${{ steps.meta.outputs.version }} Source
+          description: Offline MIT-licensed source code for HD2 Cape Studio. Most users can use the live web app directly at https://hd2-cape-studio.pages.dev without downloading. See HOW_TO_USE.txt inside.
+          version: ${{ steps.meta.outputs.version }}
+          category: main
+          archive_existing_version: ${{ steps.meta.outputs.archive_existing }}
+          allow_mod_manager_download: "false"
+          primary_mod_manager_download: "false"
+          update_mod_version: "true"
+          changelog: ${{ steps.meta.outputs.changelog }}
