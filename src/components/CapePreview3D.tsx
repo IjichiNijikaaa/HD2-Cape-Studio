@@ -193,7 +193,9 @@ export function CapePreview3D({
     scene: THREE.Scene;
     renderer: THREE.WebGLRenderer;
     mat: THREE.MeshPhysicalMaterial;
+    backMat: THREE.MeshPhysicalMaterial;
     mesh: THREE.Mesh;
+    backMesh: THREE.Mesh;
     keyLight: THREE.DirectionalLight;
     fillLight: THREE.DirectionalLight;
     rimLight: THREE.DirectionalLight;
@@ -341,18 +343,40 @@ export function CapePreview3D({
       clearcoat: 1.0,
       clearcoatRoughness: 0.16,
       envMapIntensity: 0.65,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
+    });
+
+    const initialBase = latestDataRef.current.base;
+    const backMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(initialBase.color),
+      alphaMap: textures.alpha,
+      normalMap: textures.normal,
+      normalScale: new THREE.Vector2(0.28, 0.28),
+      alphaTest: 0.45,
+      metalness:
+        initialBase.material.mode === 'foil'
+          ? Math.max(0.85, initialBase.material.metallic)
+          : initialBase.material.metallic,
+      roughness: 0.94 - initialBase.material.glossiness * 0.80,
+      clearcoat: initialBase.material.clearcoat,
+      clearcoatRoughness: 0.16,
+      envMapIntensity: 0.65,
+      side: THREE.BackSide,
     });
 
     const { geo, baseZ, vCoords } = buildCapeGeometry();
     const mesh = new THREE.Mesh(geo, mat);
+    const backMesh = new THREE.Mesh(geo, backMat);
     scene.add(mesh);
+    scene.add(backMesh);
 
     sceneRef.current = {
       scene,
       renderer,
       mat,
+      backMat,
       mesh,
+      backMesh,
       keyLight,
       fillLight,
       rimLight,
@@ -403,6 +427,7 @@ export function CapePreview3D({
       controls.dispose();
       Object.values(envTargets).forEach((rt) => rt.dispose());
       mat.dispose();
+      backMat.dispose();
       mesh.geometry.dispose();
       Object.values(textures).forEach((tx) => tx.dispose());
       renderer.dispose();
@@ -418,6 +443,7 @@ export function CapePreview3D({
       s.scene.environment = s.envTargets.day.texture;
       s.renderer.toneMappingExposure = 1.0;
       s.mat.envMapIntensity = 0.72;
+      s.backMat.envMapIntensity = 0.72;
       s.hemi.color.set('#f8fafc');
       s.hemi.groundColor.set('#94a3b8');
       s.hemi.intensity = 0.68;
@@ -435,6 +461,7 @@ export function CapePreview3D({
       s.scene.environment = s.envTargets.studio.texture;
       s.renderer.toneMappingExposure = 0.96;
       s.mat.envMapIntensity = 0.65;
+      s.backMat.envMapIntensity = 0.65;
       s.hemi.color.set('#ffffff');
       s.hemi.groundColor.set('#94a3b8');
       s.hemi.intensity = 0.55;
@@ -452,6 +479,7 @@ export function CapePreview3D({
       s.scene.environment = s.envTargets.dusk.texture;
       s.renderer.toneMappingExposure = 1.02;
       s.mat.envMapIntensity = 0.95;
+      s.backMat.envMapIntensity = 0.95;
       s.hemi.color.set('#fca5a5');
       s.hemi.groundColor.set('#312e81');
       s.hemi.intensity = 0.48;
@@ -469,6 +497,7 @@ export function CapePreview3D({
       s.scene.environment = s.envTargets.night.texture;
       s.renderer.toneMappingExposure = 1.08;
       s.mat.envMapIntensity = 1.15;
+      s.backMat.envMapIntensity = 1.15;
       s.hemi.color.set('#1e3a5f');
       s.hemi.groundColor.set('#090d16');
       s.hemi.intensity = 0.42;
@@ -494,6 +523,14 @@ export function CapePreview3D({
       renderCutoutMaskCanvas(s.canvases.alpha, co, ht, 512, true, vm);
       const ns = 0.05 + (1 - b.material.smoothness) * 0.30;
       s.mat.normalScale.set(ns, ns);
+      s.backMat.color.set(b.color);
+      s.backMat.metalness =
+        b.material.mode === 'foil'
+          ? Math.max(0.85, b.material.metallic)
+          : b.material.metallic;
+      s.backMat.roughness = 0.94 - b.material.glossiness * 0.80;
+      s.backMat.clearcoat = b.material.clearcoat;
+      s.backMat.normalScale.set(ns, ns);
       s.textures.albedo.needsUpdate = true;
       s.textures.metalness.needsUpdate = true;
       s.textures.roughness.needsUpdate = true;
