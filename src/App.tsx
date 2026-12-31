@@ -210,37 +210,39 @@ export default function App() {
     setSelectedIds((ids) => ids.filter((id) => next.layers.some((l) => l.id === id)));
   }, []);
 
-  // Save full project (.hd2cape.json) matched to the active capeId
+  // Save cape-agnostic project (.hd2cape.json) so any layout can be applied to any cape
   const handleSaveProject = useCallback(async () => {
-    const cape = selectedCapeRef.current;
-    if (!cape) return;
-    const json = serializeProject(cape.id, resolutionRef.current, editorRef.current);
-    const label = sanitizeFileName(localeRef.current === 'zh' ? cape.nameCn : cape.id);
-    const name = `${label}_${formatDateTag()}.hd2cape.json`;
+    const json = serializeProject(resolutionRef.current, editorRef.current);
+    const prefix = localeRef.current === 'zh' ? '披风工程' : 'HD2_Cape_Project';
+    const name = `${prefix}_${formatDateTag()}.hd2cape.json`;
     await saveJsonFile(json, name);
   }, []);
 
-  // Load saved project (.hd2cape.json) and automatically restore matched cape + state
+  // Load saved project (.hd2cape.json) directly onto the currently selected cape
   const handleLoadProjectFile = useCallback(
     (file: File) => {
+      const activeCape = selectedCapeRef.current;
+      if (!activeCape) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const proj = parseProjectFile(String(reader.result ?? ''));
-          const matchedCape =
-            CAPES.find((c) => c.id === proj.capeId) ??
-            selectedCapeRef.current ??
-            CAPES[0];
-          setSelectedCape(matchedCape);
+          const nextEditor: EditorState = {
+            ...proj.editor,
+            cutout: {
+              ...proj.editor.cutout,
+              modified: shouldExportIdMasks(proj.editor.cutout, activeCape.isVanillaFullBell),
+            },
+          };
+          historyRef.current = [...historyRef.current.slice(-39), structuredClone(editorRef.current)];
+          futureRef.current = [];
+          syncHistoryMeta();
           setResolution(proj.resolution);
           localStorage.setItem('hd2_cape_studio_resolution', String(proj.resolution));
-          setEditor(proj.editor);
+          setEditor(nextEditor);
           selectionAnchorIdRef.current = null;
           setSelectedIds([]);
           setEditorMode('design');
-          historyRef.current = [];
-          futureRef.current = [];
-          syncHistoryMeta();
         } catch {
           setExportState({
             active: false,

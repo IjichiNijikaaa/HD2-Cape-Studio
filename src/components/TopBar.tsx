@@ -196,16 +196,7 @@ export function TopBar({
           </button>
         </div>
 
-        {!selectedCape ? (
-          <button
-            onClick={() => projectInputRef.current?.click()}
-            className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-            title={t.loadProjectTip}
-          >
-            <FolderOpen className="w-3.5 h-3.5" />
-            <span>{t.loadProject}</span>
-          </button>
-        ) : (
+        {selectedCape && (
           <>
             <select
               value={resolution}

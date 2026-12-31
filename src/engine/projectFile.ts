@@ -1,7 +1,8 @@
 /**
- * Save & restore full HD2 Cape Studio project files (.hd2cape.json),
- * including matched capeId, export resolution, base cloth, all layers (embedded DataURLs),
+ * Save & restore cape-agnostic HD2 Cape Studio project files (.hd2cape.json),
+ * including export resolution, base cloth, all layers (embedded DataURLs),
  * and current cutout preset / brush strokes.
+ * Legacy project files containing a `capeId` field remain compatible and import onto the active cape.
  */
 import {
   DEFAULT_CLOTH_MATERIAL,
@@ -14,7 +15,6 @@ export interface Hd2CapeProjectFile {
   format: 'hd2-cape-studio-project';
   version: 1;
   savedAt: string;
-  capeId: string;
   resolution: ExportResolution;
   editor: EditorState;
 }
@@ -31,7 +31,6 @@ export function sanitizeFileName(name: string): string {
 }
 
 export function serializeProject(
-  capeId: string,
   resolution: ExportResolution,
   editor: EditorState
 ): string {
@@ -39,7 +38,6 @@ export function serializeProject(
     format: 'hd2-cape-studio-project',
     version: 1,
     savedAt: new Date().toISOString(),
-    capeId,
     resolution,
     editor,
   };
@@ -51,7 +49,6 @@ export function parseProjectFile(jsonText: string): Hd2CapeProjectFile {
   if (
     !parsed ||
     parsed.format !== 'hd2-cape-studio-project' ||
-    typeof parsed.capeId !== 'string' ||
     !parsed.editor ||
     !parsed.editor.base ||
     !Array.isArray(parsed.editor.layers)
@@ -67,7 +64,6 @@ export function parseProjectFile(jsonText: string): Hd2CapeProjectFile {
     format: 'hd2-cape-studio-project',
     version: 1,
     savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : new Date().toISOString(),
-    capeId: parsed.capeId,
     resolution: parsed.resolution === 4096 ? 4096 : 2048,
     editor: {
       base: {
