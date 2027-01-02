@@ -7,11 +7,11 @@ export interface SheetGroupMeta {
 }
 
 /**
- * The 5 independent Helldivers 2 DecalSheet groups covering all 66 editable capes.
+ * The 5 independent Helldivers 2 DecalSheet groups covering all 67 editable capes.
  * Picking up to 1 cape per group allows running up to 5 completely different custom capes simultaneously.
  */
 export const SHEET_GROUPS: SheetGroupMeta[] = [
-  { id: 1, decalSheetId: '16363889062290023588', count: 34 },
+  { id: 1, decalSheetId: '16363889062290023588', count: 35 },
   { id: 2, decalSheetId: '16064443138864374590', count: 16 },
   { id: 3, decalSheetId: '460810856539232617', count: 9 },
   { id: 4, decalSheetId: '10162630974851325513', count: 4 },

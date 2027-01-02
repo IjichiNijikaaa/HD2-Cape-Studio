@@ -189,7 +189,7 @@ const zh: Translations = {
   coexistGuideBtn: '多披风共存说明',
   coexistTitle: '多披风同时启用说明（最多 5 件）',
   coexistIntro:
-    '受游戏底层贴图共享机制影响，66 件可编辑披风分别归属于 5 个独立的贴图组（1组 ~ 5组）。想在游戏里同时启用多件互不覆盖的自定义披风，请按分组挑选：',
+    '受游戏底层贴图共享机制影响，67 件可编辑披风分别归属于 5 个独立的贴图组（1组 ~ 5组）。想在游戏里同时启用多件互不覆盖的自定义披风，请按分组挑选：',
   coexistRuleCrossTitle: '1. 跨组可同时启用（最多 5 件共存）',
   coexistRuleCrossDesc:
     '从 1组 ~ 5组 中各选 1 件披风分别导出，在 Mod Manager 中可同时启用，图案互不覆盖。',
@@ -373,7 +373,7 @@ const en: Translations = {
   coexistGuideBtn: 'Multi-Cape Guide',
   coexistTitle: 'Using Multiple Custom Capes (Up to 5)',
   coexistIntro:
-    'Due to how Helldivers 2 shares cape decal atlases, the 66 editable capes belong to 5 independent texture groups (G1–G5). Pick across different groups to run multiple custom capes simultaneously:',
+    'Due to how Helldivers 2 shares cape decal atlases, the 67 editable capes belong to 5 independent texture groups (G1–G5). Pick across different groups to run multiple custom capes simultaneously:',
   coexistRuleCrossTitle: '1. Different Groups Coexist (Up to 5)',
   coexistRuleCrossDesc:
     'Export up to 1 cape from each group (G1–G5) and enable them together in Mod Manager without pattern conflicts.',

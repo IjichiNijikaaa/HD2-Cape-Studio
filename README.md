@@ -13,7 +13,7 @@ A zero-server, pure-browser visual cape designer & mod patch exporter for **Hell
 ## Features / 核心功能
 
 - **Bilingual UI (`中文 / EN`)** — Instant switcher in the top header (persisted in `localStorage`).
-- **Cape Catalog (99 Capes / 66 Editable)** — Clean grid sorted with editable capes first, with **1–5 sheet group filter tags** (up to 5 conflict-free capes simultaneously); unavailable capes are clearly labeled by exact reason (`No independent mask`, `Special material`, or `New cape, not indexed yet`).
+- **Cape Catalog (100 Capes / 67 Editable)** — Clean grid sorted with editable capes first, with **1–5 sheet group filter tags** (up to 5 conflict-free capes simultaneously); unavailable capes are clearly labeled by exact reason (`No independent mask`, `Special material`, or `New cape, not indexed yet`).
 - **UV Whiteboard & Layer Editor** — Bell-shaped cape template with Shoulder Fold & Back-Center Golden Zone guides. Supports uploading PNG/JPG/WebP (with automatic dominant-color sampling), adding styled text (**31 curated design fonts** across Chinese, Tactical, Gothic & Creative styles), and browsing the **Decal Library** (**90 official game decals** + **54 original geometric SVG vectors**).
 - **PS-Style Layer Stack** — Strict 6-dot handle drag reordering, inline rename (double-click layer name or click pencil icon), `Mirror Duplicate` (`镜像复制`), `Ctrl` / `Shift` multi-selection, `Ctrl+C / X / V / D / A / Delete` shortcuts, lock protection, visibility toggle, flip, rotate, and Undo/Redo (`Ctrl+Z` / `Ctrl+Y`).
 - **Cut Base (`剪裁底布`)** — 10 starter silhouette presets (including authentic extracted vanilla silhouettes) plus an interactive symmetric `Erase / Restore` brush with a live miniature silhouette preview card.
@@ -26,7 +26,7 @@ A zero-server, pure-browser visual cape designer & mod patch exporter for **Hell
 
 ## Multi-Mod Compatibility / 多披风同时启用说明
 
-The 66 editable capes are grouped across **5 independent `DecalSheet` atlases** (`34 / 16 / 9 / 4 / 3` capes per group):
+The 67 editable capes are grouped across **5 independent `DecalSheet` atlases** (`35 / 16 / 9 / 4 / 3` capes per group):
 
 - **Within the same group**: enabling two exported `.zip` mods simultaneously will overwrite the earlier one's pattern/material (last loaded wins).
 - **Across different groups**: you can safely enable **up to 5 completely different cape mods simultaneously** (one per group, avoiding the 3 cross-group `MaterialLut` overlaps).
