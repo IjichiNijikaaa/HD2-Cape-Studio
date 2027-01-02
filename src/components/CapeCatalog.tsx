@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, Info, Search, X } from 'lucide-react';
 import { CAPES, type CapeDefinition } from '../data/capes';
-import { BilibiliIcon, HeyboxIcon } from './BrandLogo';
+import { BilibiliIcon, GitHubIcon, HeyboxIcon } from './BrandLogo';
 import {
   SHEET_GROUPS,
   getSheetGroup,
@@ -112,6 +112,16 @@ export function CapeCatalog({ t, locale, onSelect }: CapeCatalogProps) {
               >
                 <HeyboxIcon className="w-3.5 h-3.5 text-slate-500" />
                 <span>{t.authorHeybox} · 伊地知虹夏a</span>
+                <ExternalLink className="w-3 h-3 text-slate-400" />
+              </a>
+              <a
+                href="https://github.com/IjichiNijikaaa/HD2-Cape-Studio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-slate-200 bg-white hover:border-slate-400 text-xs font-medium text-slate-700 hover:text-slate-950 transition"
+              >
+                <GitHubIcon className="w-3.5 h-3.5 text-slate-500" />
+                <span>{t.authorGitHub} · HD2-Cape-Studio</span>
                 <ExternalLink className="w-3 h-3 text-slate-400" />
               </a>
             </div>

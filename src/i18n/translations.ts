@@ -7,6 +7,7 @@ export interface Translations {
   authorCreditLabel: string;
   authorBilibili: string;
   authorHeybox: string;
+  authorGitHub: string;
   authorAntigravity: string;
   searchPlaceholder: string;
   filterAll: string;
@@ -177,6 +178,7 @@ const zh: Translations = {
   authorCreditLabel: '作者：',
   authorBilibili: 'B站',
   authorHeybox: '小黑盒',
+  authorGitHub: 'GitHub',
   authorAntigravity: '反重力 Antigravity',
   searchPlaceholder: '搜索披风名称…',
   filterAll: '全部',
@@ -360,6 +362,7 @@ const en: Translations = {
   authorCreditLabel: 'Authors:',
   authorBilibili: 'Bilibili',
   authorHeybox: 'Heybox',
+  authorGitHub: 'GitHub',
   authorAntigravity: 'Antigravity',
   searchPlaceholder: 'Search cape name…',
   filterAll: 'All',

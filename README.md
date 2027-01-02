@@ -65,7 +65,7 @@ npm run test:engine
 
 ## Authors / 作者信息
 
-- **Author / 发起与设计**：[Ijichi_Nijikaaa（B站）](https://space.bilibili.com/513296134) · [伊地知虹夏a（小黑盒）](https://xiaoheihe.cn/app/user/profile/69040356)
+- **Author / 发起与设计**：[Ijichi_Nijikaaa（B站）](https://space.bilibili.com/513296134) · [伊地知虹夏a（小黑盒）](https://xiaoheihe.cn/app/user/profile/69040356) · [HD2-Cape-Studio（GitHub）](https://github.com/IjichiNijikaaa/HD2-Cape-Studio)
 - **AI Co-Creator / 协作开发**：Google Antigravity（反重力）
 
 ---
